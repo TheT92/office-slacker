@@ -1,4 +1,4 @@
-// 摸鱼大作战：画面（2D 俯视卡通，沿用闯关模式的动物、配色与描边风格）。
+// 摸鱼大作战：画面（界面 + 经典 2D 场景；动物、配色与描边风格来自 src/render/theme.js、sprites.js）。
 // 2.1.0 竖屏：逻辑画布 540×960。上面是顶栏（头像、钱、倒计时、设置），中间是游戏场景（镜头跟着自己走，
 // 一次只看得到身边一块），下面是按钮区（员工：大按钮 + 技能；老板：3 个技能格 + 大按钮）。
 (function (root) {
@@ -19,10 +19,9 @@
     titleSound: { x: 474, y: 16, w: 52, h: 52 },   // 标题页右上角：音效开关（喇叭）
     action: { x: 16, y: 830, w: 296, h: 96 },          // 员工大按钮
     item: { x: 320, y: 830, w: 72, h: 96 },            // 员工道具格（捣乱补给，Q）
-    skill: { x: 400, y: 830, w: 124, h: 96 },          // 员工技能（E）
+    skill: { x: 400, y: 830, w: 124, h: 96 },          // 员工技能（键盘 E）
     bossAction: { x: 16, y: 898, w: 508, h: 50 },      // 老板：离开房间
     start: { x: 150, y: 690, w: 240, h: 60, label: '开始' },
-    back: { x: 170, y: 770, w: 200, h: 46, label: '返回闯关模式' },
     resume: { x: 150, y: 330, w: 240, h: 54, label: '继续' },
     card: { x: 150, y: 400, w: 240, h: 54, label: '查看身份卡' },
     sound: { x: 150, y: 470, w: 240, h: 54 },
@@ -46,7 +45,7 @@
     UI.action.y = BOT + 18; UI.item.y = BOT + 18; UI.skill.y = BOT + 18; UI.bskill.forEach(b => (b.y = BOT + 14)); UI.bossAction.y = BOT + 86;
     UI.ready.y = 866 + d; UI.again.y = 862 + d; UI.home2.y = 862 + d;
     [['resume', 330], ['card', 400], ['sound', 470], ['restart', 540], ['home', 610], ['gfx', 680]].forEach(([id, y]) => (UI[id].y = y + mid));
-    const t0 = Math.round(mid * 0.6); UI.diff.forEach(b => (b.y = 588 + t0)); UI.start.y = 690 + t0; UI.back.y = 764 + t0;   // 标题页：规则板在上，按钮在中间，动物在最下面
+    const t0 = Math.round(mid * 0.6); UI.diff.forEach(b => (b.y = 588 + t0)); UI.start.y = 690 + t0;   // 标题页：规则板在上，按钮在中间，动物在最下面
     A.VIEW = { W, H, TS, TOP, BOT, VY, VH };
     return A.VIEW;
   };
@@ -62,7 +61,7 @@
     pulse(p) { return 0.5 + 0.5 * Math.sin(this.time * Math.PI * 2 / p); }
     toast(text, color) { this.toasts.push({ text, t: 0, color: color || T().OUTLINE }); if (this.toasts.length > 2) this.toasts.shift(); }
     float(x, y, text, color) { this.floats.push({ x, y, text, color, t: 0 }); }
-    key(k) { return this.touch ? '' : '  ' + k; }   // 电脑上才显示快捷键
+    key() { return ''; }   // 2.7.0：按钮上不再显示快捷键文字（键盘照样能用）
     // —— 镜头 ——
     // 房间里：只看得到这个房间（放大居中）；办公区：以自己为中心、每格 54 像素的一块
     camera(dt) {
@@ -558,7 +557,7 @@
       ctx.textAlign = 'center';
       if (!I) { ctx.fillStyle = '#A99A88'; ctx.font = F(18, true); ctx.fillText('道具', b.x + b.w / 2, b.y + b.h / 2 - 12); ctx.fillText('空', b.x + b.w / 2, b.y + b.h / 2 + 14); return; }
       T().boldText(ctx, { seal: '封', banana: '蕉', fake: '谣', steal: '抢' }[p.item], b.x + b.w / 2, b.y + 32, 32, '#D9780A');
-      ctx.fillStyle = '#6B5442'; ctx.font = F(17, true); ctx.fillText(I.name.slice(0, 2), b.x + b.w / 2, b.y + 64); ctx.fillText(I.name.slice(2) || (this.touch ? '' : 'Q'), b.x + b.w / 2, b.y + 84);
+      ctx.fillStyle = '#6B5442'; ctx.font = F(17, true); ctx.fillText(I.name.slice(0, 2), b.x + b.w / 2, b.y + 64); ctx.fillText(I.name.slice(2), b.x + b.w / 2, b.y + 84);
     }
     empSkill() {
       const { ctx } = this, m = this.app.match, p = m.player, S = A.EMP_SKILLS[p.id], P = A.empSkill(p), b = UI.skill;
@@ -570,7 +569,7 @@
       T().boldText(ctx, S.name, b.x + b.w / 2, b.y + 28, 24, fg, ok ? undefined : 'rgba(0,0,0,0)');
       ctx.textAlign = 'center'; ctx.fillStyle = ok ? '#F3E8FF' : '#8C7B6B'; ctx.font = F(18, true);
       ctx.fillText(p.skillCd > 0 ? Math.ceil(p.skillCd) + 's' : needRoom ? '房间里用' : needOffice ? '办公区用' : noTarget ? '没目标' : br || '就绪', b.x + b.w / 2, b.y + 57);
-      ctx.font = F(15, true); ctx.fillText((this.touch ? '' : 'E · ') + 'Lv' + p.level + (p.level >= 3 ? ' 满级' : ' $' + Math.floor(p.xp) + '/' + A.LEVELS[p.level + 1]), b.x + b.w / 2, b.y + 78);
+      ctx.font = F(15, true); ctx.fillText('Lv' + p.level + (p.level >= 3 ? ' 满级' : ' $' + Math.floor(p.xp) + '/' + A.LEVELS[p.level + 1]), b.x + b.w / 2, b.y + 78);
     }
     bossSkills() {
       const { ctx } = this, p = this.app.match.player;
@@ -580,7 +579,7 @@
         const S = A.BOSS_SKILLS[id], cd = p.skillCd[id] || 0, ok = cd <= 0 && p.anger >= S.cost && !(p.waitT > 0), on = id === 'peek' && p.peek;
         T().chunky(ctx, b.x, b.y, b.w, b.h, 14, on ? '#B79BEA' : ok ? BOSS_RED : '#EDE6DC', { depth: ok ? 4 : 2, lineWidth: 2 });
         if (cd > 0) { ctx.fillStyle = 'rgba(61,43,31,0.18)'; T().rr(ctx, b.x, b.y, b.w * cd / S.cd, b.h, 14); ctx.fill(); }
-        ctx.textAlign = 'center'; ctx.fillStyle = ok || on ? '#FFFFFF' : '#6B5442'; ctx.font = F(22, true); ctx.fillText((this.touch ? '' : (i + 1) + ' ') + S.name, b.x + b.w / 2, b.y + 22);
+        ctx.textAlign = 'center'; ctx.fillStyle = ok || on ? '#FFFFFF' : '#6B5442'; ctx.font = F(22, true); ctx.fillText(S.name, b.x + b.w / 2, b.y + 22);
         ctx.font = F(17, true); ctx.fillStyle = ok || on ? '#FFE9E6' : '#8C7B6B'; ctx.fillText(on ? '监控 ' + Math.ceil(p.peek.t) + 's' : cd > 0 ? Math.ceil(cd) + 's' : '怒气 ' + S.cost, b.x + b.w / 2, b.y + 46);
       });
     }
@@ -632,7 +631,7 @@
       T().boldText(ctx, boss ? '狮子老板' : p.name, lx, cy + 76, boss ? 23 : 28, '#FFB52E');
       if (!boss) { ctx.fillStyle = '#6B5442'; ctx.font = F(22, true); ctx.textAlign = 'center'; ctx.fillText('工位 ' + (p.desk.id + 1), lx, cy + 110); }
       // 右：技能
-      T().boldText(ctx, boss ? '技能' + (this.touch ? '' : '（1/2/3）') : '技能：' + S.name + (this.touch ? '' : '（E）'), RX + 12, y + 26, 28, '#9B51E0', T().OUTLINE, 'left');
+      T().boldText(ctx, boss ? '技能' : '技能：' + S.name, RX + 12, y + 26, 28, '#9B51E0', T().OUTLINE, 'left');
       let yy = y + 62; ctx.textAlign = 'left';
       for (const [t, f, col, lh] of sk) { ctx.font = f; ctx.fillStyle = col; yy = this.wrap(t, RX + 12, yy, TW, lh); }
       y += topH + 14;
@@ -676,7 +675,7 @@
       cards.forEach((c, i) => {
         const r = R[i], hov = this.mouse && inside(r, this.mouse);
         T().chunky(ctx, r.x, r.y - (hov ? 3 : 0), r.w, r.h, 16, '#FFFBF3', { depth: hov ? 7 : 5, glow: hov ? 'rgba(255,190,40,0.8)' : null, glowBlur: 16 });
-        T().boldText(ctx, (this.touch ? '' : (i + 1) + '  ') + c.name, r.x + 20, r.y + 34, 30, '#FFB52E', T().OUTLINE, 'left');
+        T().boldText(ctx, c.name, r.x + 20, r.y + 34, 30, '#FFB52E', T().OUTLINE, 'left');
         ctx.fillStyle = '#9B51E0'; ctx.font = F(20, true); ctx.textAlign = 'right'; ctx.fillText(c.sub, r.x + r.w - 18, r.y + 34);
         ctx.fillStyle = '#4A3A2E'; ctx.font = F(26, true); ctx.textAlign = 'left'; this.wrap(c.desc, r.x + 20, r.y + 84, r.w - 40, 32);
       });
@@ -864,9 +863,9 @@
       });
       ctx.fillStyle = '#A99A88'; ctx.font = F(20); ctx.textAlign = 'center';
       // ctx.fillText({ easy: '老板随机查房', normal: '老板会记住看到你走进了哪扇门（偶尔记错）', hard: '老板在门口盯得紧，记得清清楚楚' }[this.app.difficulty], W / 2, UI.diff[0].y + 64);
-      this.btn(UI.start, '开始', true, 24); this.btn(UI.back, UI.back.label, false, 16);
+      this.btn(UI.start, '开始', true, 24);   // 2.7.0：闯关模式已移除，不再有「返回闯关模式」
       // 最下面：小一号的动物们 + 操作说明
-      const ay = UI.back.y + 108 + Math.max(0, mid * 0.3);
+      const ay = UI.start.y + 150 + Math.max(0, mid * 0.3);
       A.EMPLOYEE_IDS.forEach((id, i) => OS.sprites.drawAnimal(ctx, id, 92 + i * 66, ay + Math.sin(this.time * 3 + i) * 2, 0.95, { mood: 'slack', t: this.time + i }));
       OS.sprites.drawBoss(ctx, 448, ay - 4, 0.95, { t: this.time, vivid: true, outline: 2, look: Math.sin(this.time * 1.3) * 3 });
       ctx.fillStyle = '#A99A88'; ctx.font = F(12); ctx.textAlign = 'center';

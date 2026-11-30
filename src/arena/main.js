@@ -47,7 +47,6 @@
       if (hit(U.titleSound, p)) { OS.audio.setMuted(app.toggleMute()); OS.audio.play('click'); return; }   // 喇叭：音效开关
       const di = U.diff.find(b => hit(b, p)); if (di) { app.setDifficulty(di.id); OS.audio.play('click'); return; }
       if (hit(U.start, p)) { OS.audio.play('click'); app.start(); OS.audio.setTempo(1); }
-      else if (hit(U.back, p)) location.href = 'index.html';
       return;
     }
     const m = app.match;
@@ -147,7 +146,7 @@
       }
       if (ev.type === 'itemFail' && me2(ev.who)) r.toast({ office: '办公区才能丢', noTarget: '没目标' }[ev.reason] || '现在用不了', OS.theme.C.coral);
       if (ev.type === 'stolen') { if (me2(ev.who)) r.toast('被抢功劳 -$' + Math.floor(ev.amount), OS.theme.C.coral); else if (me2(ev.by)) r.toast('抢功劳成功：+$' + Math.floor(ev.amount), '#2E9E5B'); }
-      if (ev.type === 'pickup' && me2(ev.who) && A.SUPPLY.items[ev.kind].held) r.toast('捡到' + A.SUPPLY.items[ev.kind].name + (r.touch ? '' : '（Q）'), '#2E9E5B');
+      if (ev.type === 'pickup' && me2(ev.who) && A.SUPPLY.items[ev.kind].held) r.toast('捡到' + A.SUPPLY.items[ev.kind].name, '#2E9E5B');
       if (ev.type === 'knock') { if (me2(ev.who)) { r.toast('有人敲门！剩下的时间减半', '#4FA9B3'); OS.audio.play('door'); } else if (me2(ev.by)) r.toast('敲门成功，里面的人得快点出来了', '#2E9E5B'); }
       if (ev.type === 'bossSkill' && isBoss) { r.toast({ dash: '冲刺！', peek: '监控 ' + A.BOSS_SKILLS.peek.dur + 's：去门口看', revisit: '回马枪！', raid: '突击检查！', meeting: '临时会议！', fine: '加倍罚款！' }[ev.skill], '#9B51E0'); OS.audio.play('warning'); }
       if (ev.type === 'meeting') { if (me2(ev.who)) r.toast('被叫去开会 ' + A.BOSS_SKILLS.meeting.dur + 's', '#8F7CC4'); else if (isBoss || !m.player.room) r.toast(m.get(ev.who).name + ' 被拉去开会了', '#8C6B4F'); }

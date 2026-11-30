@@ -1,5 +1,5 @@
 // 摸鱼大作战 3D 画面（B4，动森风格）：按 A.MAP 自动搭出办公区、四个房间、工位，以及动物角色模型。
-// 普通 <script>（全局 THREE），不需要打包，双击 arena.html 也能运行。坐标：x = 列，z = 行，1 格 = 1 单位，y 朝上。
+// 普通 <script>（全局 THREE），不需要打包，双击 index.html 也能运行。坐标：x = 列，z = 行，1 格 = 1 单位，y 朝上。
 (function (root) {
   const OS = (root.OS = root.OS || {}); const A = (OS.arena = OS.arena || {});
   const W3 = (A.W3 = {});

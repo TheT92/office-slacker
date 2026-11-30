@@ -135,7 +135,7 @@ test('界面流程：标题 → 开始对局 → 暂停时不走时间也不能�
   assert.notStrictEqual(app.restart(), m); app.toTitle(); assert.strictEqual(app.screen, 'title');
 });
 
-test('静音设置与闯关模式共用存档，只改 mute', () => {
+test('静音设置写进存档，只改 mute', () => {
   const st = memStore(); st.setItem('office-slacker:progress:v1', JSON.stringify({ stars: { 1: 3 }, settings: { speed: 2, bgm: false } }));
   const app = new A.App({ prep: 0, storage: st }); assert.strictEqual(app.muted, false); assert.strictEqual(app.music, false);
   app.toggleMute(); const d = JSON.parse(st.getItem('office-slacker:progress:v1'));

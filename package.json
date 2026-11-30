@@ -1,7 +1,7 @@
 {
   "name": "office-slacker",
-  "version": "2.6.3",
-  "description": "一起来摸鱼：职场摸鱼策略游戏（小清新 2D，Canvas + WebAudio，无外部素材）",
+  "version": "2.7.0",
+  "description": "一起来摸鱼 · 摸鱼大作战：1 老板 + 4 员工的竖屏摸鱼对局（Canvas + three.js + WebAudio，无外部素材）",
   "scripts": { "test": "node --test" },
   "license": "MIT"
 }

@@ -5,7 +5,7 @@
   const STEP = 1 / 60;
 
   class ArenaApp {
-    // opts: rng、storage（读取闯关模式的静音/音乐设置）、matchOpts（测试时指定角色等）
+    // opts: rng、storage（读取静音 / 音乐 / 画面设置）、matchOpts（测试时指定角色等）
     constructor(opts) {
       opts = opts || {};
       this.rng = opts.rng || Math.random; this.matchOpts = opts.matchOpts || {};
@@ -83,7 +83,7 @@
     }
   };
 
-  // 与闯关模式共用存档里的 settings.mute / settings.bgm（只改这两项）
+  // 存档里的 settings（静音、音乐、难度、画面）；存档键沿用旧名，老玩家的设置不丢
   const KEY = 'office-slacker:progress:v1';
   A.loadSettings = function (storage) {
     try { const d = JSON.parse(storage.getItem(KEY)) || {}; const s = d.settings || {}; return { mute: !!s.mute, bgm: s.bgm !== false, arenaDifficulty: s.arenaDifficulty || 'normal', gfx: s.gfx === '2d' ? '2d' : '3d' }; } catch (e) { return { mute: false, bgm: true, arenaDifficulty: 'normal', gfx: '3d' }; }
